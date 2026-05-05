@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Record System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="container">
+      <div class="header">
+        <div class="header-icon">🎓</div>
+        <div style="flex:1">
+          <h1>Student Record System</h1>
+          <p class="subtitle">Welcome, <span id="prof-email" style="color:var(--accent2)">Professor</span></p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-grid">
+        <button class="menu-btn" onclick="showPage('page-add')">
+          <div class="btn-icon"><i data-lucide="user-plus"></i></div>
+          <div class="btn-text"><span class="btn-title">Add Student</span><span class="btn-desc">Register a new student
+              record</span></div>
+          <i data-lucide="chevron-right" class="btn-arrow-icon"></i>
+        </button>
+        <button class="menu-btn" onclick="showPage('page-records')">
+          <div class="btn-icon"><i data-lucide="clipboard-list"></i></div>
+          <div class="btn-text"><span class="btn-title">View Records</span><span class="btn-desc">Display all student
+              data</span></div>
+          <i data-lucide="chevron-right" class="btn-arrow-icon"></i>
+        </button>
+        <button class="menu-btn" onclick="showPage('page-search')">
+          <div class="btn-icon"><i data-lucide="search"></i></div>
+          <div class="btn-text"><span class="btn-title">Search Student</span><span class="btn-desc">Find specific
+              records</span></div>
+          <i data-lucide="chevron-right" class="btn-arrow-icon"></i>
+        </button>
+        <button class="menu-btn" onclick="showPage('page-subjects')">
+          <div class="btn-icon"><i data-lucide="book-open"></i></div>
+          <div class="btn-text"><span class="btn-title">Manage Courses</span><span class="btn-desc">Set up courses you
+              teach</span></div>
+          <i data-lucide="chevron-right" class="btn-arrow-icon"></i>
+        </button>
+        <button class="menu-btn" onclick="showPage('page-settings')">
+          <div class="btn-icon"><i data-lucide="settings"></i></div>
+          <div class="btn-text"><span class="btn-title">Settings</span><span class="btn-desc">Account & data
+              management</span></div>
+          <i data-lucide="chevron-right" class="btn-arrow-icon"></i>
+        </button>
+        <button class="menu-btn exit-btn" onclick="confirmExit()">
+          <div class="btn-icon"><i data-lucide="power"></i></div>
+          <div class="btn-text"><span class="btn-title">Exit</span><span class="btn-desc">Close application</span></div>
+        </button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><span class="stat-num" id="stat-total">0</span><span class="stat-label">Total
+            Students</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-pass">0</span><span class="stat-label">Passing</span>
+        </div>
+        <div class="stat-card"><span class="stat-num" id="stat-fail">0</span><span class="stat-label">Failing</span>
+        </div>
+        <div class="stat-card"><span class="stat-num" id="stat-avg">—</span><span class="stat-label">Class
+            Average</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE SUBJECTS -->
+  <div id="page-subjects" class="page">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="container">
+      <div class="header">
+        <div class="header-icon"><i data-lucide="book-open"></i></div>
+        <div>
+          <h1>Manage Courses</h1>
+          <p class="subtitle">Courses You Teach</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-card">
+        <div class="subjects-add-bar">
+          <input type="text" id="new-subject-input" placeholder="e.g. Computer Programming, Integral Calculus…"
+            onkeydown="if(event.key==='Enter')addProfSubject()">
+          <button class="btn-save" onclick="addProfSubject()">
+            <i data-lucide="plus" style="width:15px;height:15px;vertical-align:middle;margin-right:4px"></i>Add Course
+          </button>
+        </div>
+        <p class="subjects-hint">You can add more than 4 courses. Students will be graded on all listed courses.</p>
+        <div id="prof-subjects-list"></div>
+        <div class="form-actions" style="margin-top:1.5rem">
+          <button class="btn-back" onclick="showPage('page-dashboard')">
+            <i data-lucide="arrow-left" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Back
+            to Menu
+          </button>
+        </div>
+      </div>
+      <div id="subjects-toast" class="toast"></div>
+    </div>
+  </div>
+
+  <!-- ADD STUDENT -->
+  <div id="page-add" class="page">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="container">
+      <div class="header">
+        <div class="header-icon"><i data-lucide="user-plus"></i></div>
+        <div>
+          <h1>Add Student</h1>
+          <p class="subtitle">Input Form</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-card">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="inp-name" placeholder="Enter student name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="inp-id" placeholder="e.g. 54532021">
+          </div>
+          <div class="form-group">
+            <label>Program</label>
+            <input type="text" id="inp-program" placeholder="e.g. BS Information Technology">
+          </div>
+        </div>
+        <div class="subjects-section">
+          <div class="subjects-header">
+            <label>Courses &amp; Grades</label>
+          </div>
+          <div id="subjects-container"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-back" onclick="showPage('page-dashboard')">
+            <i data-lucide="arrow-left" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Back
+          </button>
+          <button class="btn-save" onclick="saveStudent()">
+            <i data-lucide="save" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Save Student
+          </button>
+        </div>
+      </div>
+      <div id="add-toast" class="toast"></div>
+    </div>
+  </div>
+
+  <!-- VIEW RECORDS -->
+  <div id="page-records" class="page">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="container">
+      <div class="header">
+        <div class="header-icon"><i data-lucide="clipboard-list"></i></div>
+        <div>
+          <h1>Student Records</h1>
+          <p class="subtitle">All Records</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <span id="record-count" class="record-count">0 students</span>
+          <div class="toolbar-actions">
+            <input type="text" id="filter-input" placeholder="Filter records..." oninput="filterRecords()"
+              class="filter-input">
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table id="records-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>ID</th>
+                <th>Program</th>
+                <th>Average</th>
+                <th>Remarks</th>
+                <th>Update</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="records-body"></tbody>
+          </table>
+          <div id="empty-records" class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No records found</p><small>Add students to see them here</small>
+          </div>
+        </div>
+      </div>
+      <button class="btn-back" onclick="showPage('page-dashboard')">
+        <i data-lucide="arrow-left" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Back to
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div id="page-search" class="page">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="container">
+      <div class="header">
+        <div class="header-icon"><i data-lucide="search"></i></div>
+        <div>
+          <h1>Search Student</h1>
+          <p class="subtitle">Find Records</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="search-card">
+        <label class="search-label">Search by Name, ID, or Program</label>
+        <div class="search-bar">
+          <input type="text" id="search-input" placeholder="Enter search term..." oninput="searchStudents()">
+          <button class="btn-search" onclick="searchStudents()">
+            <i data-lucide="search" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Search
+          </button>
+        </div>
+        <div id="search-results">
+        <div class="empty-state search-empty">
+          <div class="empty-icon">🔎</div>
+          <p>Enter a search term above</p>
+          <small>Search by student name, ID, or program</small>
+        </div>
+      </div>
+    </div>
+    <button class="btn-back" onclick="showPage('page-dashboard')">
+      <i data-lucide="arrow-left" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Back to
+      Menu
+    </button>
+  </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="page-settings" class="page">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="container">
+      <div class="header">
+        <div class="header-icon"><i data-lucide="settings"></i></div>
+        <div>
+          <h1>Settings</h1>
+          <p class="subtitle">Account &amp; Data Management</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+
+      <div class="form-card">
+        <h2 style="margin-bottom: 1rem; font-size: 1.2rem; color: var(--text);">Data Management</h2>
+        <p style="color:var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Export your student records and
+          settings to a JSON file, or import an existing backup.</p>
+
+        <div class="form-row">
+          <div class="form-group" style="flex:1">
+            <button class="btn-save" style="width:100%; justify-content:center" onclick="exportData()">
+              <i data-lucide="download" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Export
+              to JSON
+            </button>
+          </div>
+          <div class="form-group" style="flex:1">
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+            <button class="btn-back" style="width:100%; justify-content:center"
+              onclick="document.getElementById('import-file').click()">
+              <i data-lucide="upload" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Import
+              from JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-toast" class="toast"></div>
+
+      <button class="btn-back" style="margin-top: 1.5rem" onclick="showPage('page-dashboard')">
+        <i data-lucide="arrow-left" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Back to
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="edit-modal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 style="display:flex;align-items:center;gap:0.5rem">
+          <i data-lucide="pencil" style="width:18px;height:18px"></i> Edit Student
+        </h2>
+        <button class="modal-close"
+          onclick="document.getElementById('edit-modal').classList.remove('active')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="edit-name" placeholder="Student name">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Student ID</label>
+          <input type="text" id="edit-id" placeholder="Student ID">
+        </div>
+        <div class="form-group">
+          <label>Program</label>
+          <input type="text" id="edit-program" placeholder="e.g. BS Computer Science">
+        </div>
+      </div>
+      <div class="subjects-section">
+        <div class="subjects-header"><label>Subjects &amp; Grades</label></div>
+        <div id="edit-subjects-container"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-back"
+          onclick="document.getElementById('edit-modal').classList.remove('active')">Cancel</button>
+        <button class="btn-save" onclick="updateStudent()">
+          <i data-lucide="save" style="width:15px;height:15px;vertical-align:middle;margin-right:5px"></i>Update
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXIT MODAL -->
+  <div id="exit-modal" class="modal-overlay" onclick="closeExitModal(event)">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 style="display:flex;align-items:center;gap:0.5rem">
+          <i data-lucide="power" style="width:18px;height:18px;color:var(--danger)"></i> Exit Application
+        </h2>
+      </div>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;">Are you sure you want to close the application?</p>
+      <div class="form-actions">
+        <button class="btn-back"
+          onclick="document.getElementById('exit-modal').classList.remove('active')">Cancel</button>
+        <button class="btn-save btn-danger"
+          onclick="window.close(); document.body.innerHTML='<div class=exit-screen><h1>Application Closed</h1><p>You may close this tab.</p></div>'">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Flask App",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/student-record-system/app.py",
+            "env": {
+                "FLASK_ENV": "development",
+                "FLASK_DEBUG": "1"
+            },
+            "args": [],
+            "jinja": true,
+            "autoStartBrowser": false
+        }
+    ]
+}
